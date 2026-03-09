@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bedouin — Competitor Audit</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <div class="logo">BED<span>∘</span>UIN</div>
+    <div class="nav-badge">Competitor Audit</div>
+  </div>
+  <div class="nav-right">
+    <div class="ai-thinking" id="aiThinking">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      <span>AI analysing competitor…</span>
+    </div>
+    <button class="btn-sm btn-ghost" onclick="openMatrix()">Brand Matrix ⊕</button>
+    <button class="btn-sm btn-ghost" onclick="openColorWheel()">Colour Wheel ◎</button>
+    <button class="btn-sm btn-ghost" onclick="openTypography()">Type ¶</button>
+    <button class="btn-sm btn-ghost" onclick="openSlide()">Gap Summary ↗</button>
+    <button class="btn-sm btn-ghost" onclick="toggleExport()">Export → Figma</button>
+    <button class="btn-sm btn-primary" onclick="focusInput()">+ Add Competitor</button>
+  </div>
+</nav>
+
+<div class="main">
+
+  <div class="page-header">
+    <div>
+      <div style="font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--ember);margin-bottom:12px;">Session 01 — Brand Foundations</div>
+      <h1 class="page-title">Competitor<br><em>audit.</em></h1>
+    </div>
+    <div class="page-meta">
+      <div class="count-display" id="countDisplay">00</div>
+      <div class="count-label">competitors mapped</div>
+    </div>
+  </div>
+
+  <!-- API KEY BANNER -->
+  <div class="api-banner" id="apiBanner">
+    <div class="api-banner-label">Anthropic Key</div>
+    <input
+      class="api-key-input"
+      id="apiKeyInput"
+      type="password"
+      placeholder="sk-ant-…"
+      autocomplete="off"
+    />
+    <div class="api-banner-divider"></div>
+    <div class="api-banner-label" style="color:var(--muted)">Logo.dev <a href="https://logo.dev" target="_blank" style="color:var(--ember);text-decoration:none;">↗</a></div>
+    <input
+      class="api-key-input"
+      id="logoTokenInput"
+      type="password"
+      placeholder="pk_… (optional, free)"
+      autocomplete="off"
+    />
+    <div class="api-key-status" id="apiKeyStatus">○ No key</div>
+  </div>
+
+  <!-- GENERATE BAR -->
+  <div class="generate-bar">
+    <input
+      class="generate-input"
+      id="competitorInput"
+      placeholder="Type competitors → comma-separate for batch, e.g. 'Airbnb, Hopper, Tripgenie'"
+    />
+    <button class="btn-sm btn-ghost" id="suggestBtn" onclick="suggestCompetitors()">Suggest →</button>
+    <button class="btn-sm btn-primary" onclick="generateCompetitor()">Generate ↵</button>
+  </div>
+  <!-- SUGGESTIONS AREA -->
+  <div class="suggestions-area" id="suggestionsArea"></div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num" id="statDirect">0</div><div class="stat-label">Direct</div></div>
+    <div class="stat"><div class="stat-num" id="statIndirect">0</div><div class="stat-label">Indirect</div></div>
+    <div class="stat"><div class="stat-num" id="statAnalogous">0</div><div class="stat-label">Analogous</div></div>
+    <div class="stat"><div class="stat-num" id="statOpps">0</div><div class="stat-label">Gaps Identified</div></div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterCards('all', this)">All</button>
+    <button class="filter-btn" onclick="filterCards('direct', this)">Direct</button>
+    <button class="filter-btn" onclick="filterCards('indirect', this)">Indirect</button>
+    <button class="filter-btn" onclick="filterCards('analogous', this)">Analogous</button>
+    <button class="filter-btn" onclick="filterCards('ai-travel', this)">AI Travel</button>
+    <button class="filter-btn" onclick="filterCards('discovery', this)">Discovery</button>
+    <button class="filter-btn" onclick="filterCards('ota', this)">OTAs</button>
+    <button class="filter-btn" onclick="filterCards('hospitality', this)">Hospitality</button>
+    <button class="filter-btn" onclick="filterCards('productivity', this)">Analogous: Product</button>
+  </div>
+
+  <!-- GRID -->
+  <div class="competitor-grid" id="competitorGrid"></div>
+
+</div>
+
+<!-- EXPORT PANEL -->
+<div class="export-panel" id="exportPanel">
+  <button class="export-close" onclick="toggleExport()">✕</button>
+  <div class="export-title">Export to Figma</div>
+  <div class="export-sub">Choose a method to bring this data into your Figma file. Recommended: JSON via plugin.</div>
+
+  <div class="export-option" onclick="exportJSON()">
+    <div class="export-icon">{ }</div>
+    <div>
+      <div class="export-name">Copy JSON Data</div>
+      <div class="export-desc">Paste into Figma plugins: Table Creator, Pitchdeck, or Anima. Maps directly to text layers and frames.</div>
+    </div>
+  </div>
+
+  <div class="export-option" onclick="exportCSV()">
+    <div class="export-icon">⊞</div>
+    <div>
+      <div class="export-name">Export CSV</div>
+      <div class="export-desc">Import into Google Sheets → use Sheet.to.Figma plugin to auto-populate component grids.</div>
+    </div>
+  </div>
+
+  <div class="export-option" onclick="exportFigmaAPI()">
+    <div class="export-icon">◈</div>
+    <div>
+      <div class="export-name">Figma REST API</div>
+      <div class="export-desc">Requires Figma Personal Access Token. Auto-creates frames in your file. Setup guide copies to clipboard.</div>
+    </div>
+  </div>
+
+  <div class="export-option" onclick="copyMarkdown()">
+    <div class="export-icon">✦</div>
+    <div>
+      <div class="export-name">Copy as Markdown</div>
+      <div class="export-desc">Paste into Notion or FigJam sticky notes for the brand session workshop.</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- BRAND MATRIX OVERLAY -->
+<div class="matrix-overlay" id="matrixOverlay">
+  <div class="matrix-toolbar">
+    <div class="matrix-toolbar-label">Brand Matrix — Positioning View</div>
+    <div class="matrix-toolbar-actions">
+      <button class="btn-sm btn-ghost" onclick="closeMatrix()">✕ Close</button>
+    </div>
+  </div>
+  <div class="matrix-page">
+
+    <div class="matrix-header">
+      <div style="font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--ember);margin-bottom:12px;">Session 01 — Brand Foundations</div>
+      <h2 class="matrix-title">Brand <em>positioning</em> map.</h2>
+      <p class="matrix-sub">Where competitors sit relative to Bedouin's target territory.</p>
+      <div class="cw-insight-bar" style="margin-top:20px;">
+        <span class="cw-insight-label">Observation</span>
+        <span id="matrixInsightText"></span>
+      </div>
+    </div>
+
+    <div class="matrix-wrap" style="padding-left:48px;">
+      <div class="matrix-y-label">Individual ← &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; → Collective</div>
+
+      <div class="matrix-x-labels" style="padding-right:0;margin-bottom:8px;">
+        <div class="matrix-x-label" style="visibility:hidden">placeholder</div>
+        <div class="matrix-x-label" style="color:var(--ember)">Collective ↑</div>
+        <div class="matrix-x-label" style="visibility:hidden">placeholder</div>
+      </div>
+
+      <div class="matrix-plot" id="matrixPlot"></div>
+
+      <div class="matrix-x-labels" style="padding-right:0;margin-top:8px;">
+        <div class="matrix-x-label">← Transactional</div>
+        <div class="matrix-x-label" style="color:var(--ember)">Individual ↓</div>
+        <div class="matrix-x-label" style="text-align:right">Relational →</div>
+      </div>
+    </div>
+
+    <div class="matrix-legend">
+      <div class="legend-item active" data-cat="direct" onclick="toggleMatrixCat(this)"><div class="legend-dot direct"></div>Direct competitor</div>
+      <div class="legend-item active" data-cat="indirect" onclick="toggleMatrixCat(this)"><div class="legend-dot indirect"></div>Indirect competitor</div>
+      <div class="legend-item active" data-cat="analogous" onclick="toggleMatrixCat(this)"><div class="legend-dot analogous"></div>Analogous brand</div>
+      <div class="legend-item active" data-cat="bedouin" onclick="toggleMatrixCat(this)"><div class="legend-dot bedouin"></div>Bedouin target territory</div>
+    </div>
+
+    <div class="matrix-unmapped" id="matrixUnmapped"></div>
+
+  </div>
+</div>
+
+<!-- COLOUR WHEEL OVERLAY -->
+<div class="cw-overlay" id="cwOverlay">
+
+  <div class="cw-toolbar">
+    <div class="cw-toolbar-left">
+      <div class="cw-toolbar-label">Brand Colour Analysis</div>
+      <div class="cw-tabs">
+        <button class="cw-tab active" data-tab="wheel" onclick="switchCwTab('wheel')">Colour Wheel</button>
+        <button class="cw-tab" data-tab="stripes" onclick="switchCwTab('stripes')">Colour Landscape</button>
+      </div>
+    </div>
+    <div class="cw-toolbar-right">
+      <div class="cw-cat-filters">
+        <button class="cw-filter-btn active" data-cat="direct"    onclick="cwToggleCat(this)"><span class="cw-filter-dot direct"></span>Direct</button>
+        <button class="cw-filter-btn active" data-cat="indirect"  onclick="cwToggleCat(this)"><span class="cw-filter-dot indirect"></span>Indirect</button>
+        <button class="cw-filter-btn active" data-cat="analogous" onclick="cwToggleCat(this)"><span class="cw-filter-dot analogous"></span>Analogous</button>
+      </div>
+      <button class="btn-sm btn-ghost" onclick="closeColorWheel()">✕ Close</button>
+    </div>
+  </div>
+
+  <!-- WHEEL TAB -->
+  <div id="cwWheelView">
+    <div class="cw-page">
+      <div class="cw-header">
+        <div style="font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--ember);margin-bottom:12px;">Session 01 — Brand Foundations</div>
+        <h2 class="cw-title">Brand <em>colour</em> wheel.</h2>
+        <p class="cw-sub">Primary brand colours mapped by hue — white space reveals opportunity for Bedouin.</p>
+      </div>
+      <div class="cw-insight-bar">
+        <span class="cw-insight-label">Observation</span>
+        <span id="cwWheelInsightText"></span>
+      </div>
+      <div class="cw-stage-wrap">
+        <div class="cw-stage" id="cwStage"></div>
+      </div>
+      <div class="cw-achromatic" id="cwAchromatic"></div>
+    </div>
+  </div>
+
+  <!-- STRIPES TAB -->
+  <div id="cwStripesView" style="display:none;">
+    <div class="cw-page">
+      <div class="cw-header">
+        <div style="font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--ember);margin-bottom:12px;">Session 01 — Brand Foundations</div>
+        <h2 class="cw-title">Colour <em>territory.</em></h2>
+        <p class="cw-sub">Competitor primary colours sorted by hue — spot the crowded and the open.</p>
+      </div>
+      <div class="cw-insight-bar">
+        <span class="cw-insight-label">Observation</span>
+        <span id="cwStripesInsightText"></span>
+      </div>
+    </div>
+    <div class="cw-stripes" id="cwStripes"></div>
+    <div class="cw-stripes-footer">
+      <span>← Dark &amp; Neutral</span>
+      <span>Red · Orange · Yellow · Green · Blue · Purple</span>
+      <span>Hover to expand →</span>
+    </div>
+  </div>
+
+
+</div>
+
+<!-- TYPOGRAPHY OVERLAY -->
+<div class="typo-overlay" id="typoOverlay">
+
+  <div class="cw-toolbar">
+    <div class="cw-toolbar-left">
+      <div class="cw-toolbar-label">Type Landscape</div>
+    </div>
+    <div class="cw-toolbar-right">
+      <div class="cw-cat-filters">
+        <button class="cw-filter-btn active" data-cat="direct"    onclick="typoToggleCat(this)"><span class="cw-filter-dot direct"></span>Direct</button>
+        <button class="cw-filter-btn active" data-cat="indirect"  onclick="typoToggleCat(this)"><span class="cw-filter-dot indirect"></span>Indirect</button>
+        <button class="cw-filter-btn active" data-cat="analogous" onclick="typoToggleCat(this)"><span class="cw-filter-dot analogous"></span>Analogous</button>
+      </div>
+      <button class="btn-sm btn-ghost" onclick="closeTypography()">✕ Close</button>
+    </div>
+  </div>
+
+  <div class="cw-page">
+    <div class="cw-header">
+      <div style="font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--ember);margin-bottom:12px;">Session 01 — Brand Foundations</div>
+      <h2 class="cw-title">Type <em>landscape.</em></h2>
+      <p class="cw-sub">Competitor primary typeface styles — spot the crowded and the open territory.</p>
+    </div>
+    <div class="cw-insight-bar">
+      <span class="cw-insight-label">Observation</span>
+      <span id="typoInsight"></span>
+    </div>
+  </div>
+
+  <div class="cw-typo-columns" id="typoColumns"></div>
+
+</div>
+
+<!-- GAP SUMMARY SLIDE OVERLAY -->
+<div class="slide-overlay" id="slideOverlay">
+  <div class="slide-toolbar">
+    <div class="slide-toolbar-label">Gap Summary — Presentation View</div>
+    <div class="slide-toolbar-actions">
+      <button class="btn-sm btn-ghost" onclick="copySlideMarkdown()">Copy Markdown</button>
+      <button class="btn-sm btn-ghost" onclick="closeSlide()">✕ Close</button>
+    </div>
+  </div>
+  <div class="slide-page">
+    <div id="slideContent"></div>
+  </div>
+</div>
+
+<!-- COMPETITOR BRAND PROFILE OVERLAY -->
+<div class="profile-overlay" id="profileOverlay">
+  <div class="profile-toolbar">
+    <button class="profile-nav-btn" id="profilePrev" onclick="navProfile(-1)">← Prev</button>
+    <div class="profile-toolbar-id" id="profileToolbarId"></div>
+    <button class="profile-nav-btn" id="profileNext" onclick="navProfile(1)">Next →</button>
+    <button class="btn-sm btn-ghost profile-close-btn" onclick="closeProfile()">✕ Close</button>
+  </div>
+  <div class="profile-page" id="profilePage"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/render.js"></script>
+<script src="js/generate.js"></script>
+<script src="js/export.js"></script>
+<script src="js/slide.js"></script>
+<script src="js/matrix.js"></script>
+<script src="js/colorwheel.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
