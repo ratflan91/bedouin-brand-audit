@@ -12,7 +12,6 @@
 <nav>
   <div class="nav-left">
     <div class="logo">BED<span>∘</span>UIN</div>
-    <div class="nav-badge">Competitor Audit</div>
   </div>
   <div class="nav-right">
     <div class="ai-thinking" id="aiThinking">
@@ -23,6 +22,7 @@
     <button class="btn-sm btn-ghost" onclick="openColorWheel()">Colour Wheel ◎</button>
     <button class="btn-sm btn-ghost" onclick="openTypography()">Type ¶</button>
     <button class="btn-sm btn-ghost" onclick="openSlide()">Gap Summary ↗</button>
+    <button class="btn-sm btn-ghost" onclick="openSummary()">Brief ↗</button>
     <button class="btn-sm btn-ghost" onclick="toggleExport()">Export → Figma</button>
     <button class="btn-sm btn-primary" onclick="focusInput()">+ Add Competitor</button>
   </div>
@@ -32,7 +32,10 @@
 
   <div class="page-header">
     <div>
-      <div style="font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--ember);margin-bottom:12px;">Session 01 — Brand Foundations</div>
+      <div class="session-label-row">
+        <div class="session-label">Session 01 — Brand Foundations</div>
+        <button class="session-principles-link" onclick="openPrinciples()">Brand Principles ↗</button>
+      </div>
       <h1 class="page-title">Competitor<br><em>audit.</em></h1>
     </div>
     <div class="page-meta">
@@ -304,6 +307,32 @@
   </div>
 </div>
 
+<!-- AUDIT BRIEF SUMMARY OVERLAY -->
+<div class="slide-overlay" id="summaryOverlay">
+  <div class="slide-toolbar">
+    <div class="slide-toolbar-label">Session Brief — Full Audit Overview</div>
+    <div class="slide-toolbar-actions">
+      <button class="btn-sm btn-ghost" onclick="closeSummary()">✕ Close</button>
+    </div>
+  </div>
+  <div class="slide-page">
+    <div id="summaryContent"></div>
+  </div>
+</div>
+
+<!-- BRAND PRINCIPLES OVERLAY -->
+<div class="slide-overlay" id="principlesOverlay">
+  <div class="slide-toolbar">
+    <div class="slide-toolbar-label">Brand Principles — Session 01</div>
+    <div class="slide-toolbar-actions">
+      <button class="btn-sm btn-ghost" onclick="closePrinciples()">✕ Close</button>
+    </div>
+  </div>
+  <div class="slide-page">
+    <div id="principlesContent"></div>
+  </div>
+</div>
+
 <!-- COMPETITOR BRAND PROFILE OVERLAY -->
 <div class="profile-overlay" id="profileOverlay">
   <div class="profile-toolbar">
@@ -323,6 +352,8 @@
 <script src="js/matrix.js"></script>
 <script src="js/colorwheel.js"></script>
 <script src="js/profile.js"></script>
+<script src="js/principles.js"></script>
+<script src="js/summary.js"></script>
 <script src="js/main.js"></script>
 
 </body>
